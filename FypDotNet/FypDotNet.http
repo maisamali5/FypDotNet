@@ -1,0 +1,6 @@
+@FypDotNet_HostAddress = http://localhost:5058
+
+GET {{FypDotNet_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

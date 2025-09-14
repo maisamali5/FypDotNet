@@ -13,7 +13,7 @@ namespace FypDotNet.AddModels.AddEntites
 
         //FK of  category
         public int CategoryId { get; set; }
-      public AddCategory Category { get; set; }
+      public AddCategory? Category { get; set; }
 
 
         public IList<Inventory> Inventories { get; } = new List<Inventory>();

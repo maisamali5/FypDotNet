@@ -1,6 +1,9 @@
 ﻿using FypDotNet.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Numerics;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
+
 
 namespace FypDotNet.Models
 {
@@ -25,8 +28,14 @@ namespace FypDotNet.Models
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<User>()
-                   .HasKey(u => u.UserId); // user_id as the primary key
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.HasPostgresExtension("vector");
+
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.HasKey(u => u.UserId);
+                entity.Property(u => u.FaceEmbadding).HasColumnType("vector(128)");
+            });
 
             modelBuilder.Entity<PaymentMethod>()
                 .HasKey(pm => pm.PaymentMethodId);

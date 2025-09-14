@@ -53,7 +53,6 @@ namespace FypDotNet.Controllers
 
         // POST api/<ShoppingSessionController>
         [HttpPost]
-
         public async Task<IActionResult> CreateSession([FromBody] AddShoppingSession addShoppingSession)
         {
             if (addShoppingSession == null)

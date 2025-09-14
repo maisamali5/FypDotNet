@@ -1,9 +1,13 @@
+using FypDotNet.Controllers;
 using FypDotNet.Models;
 using FypDotNet.Models.Entities;
+using FypDotNet.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Pgvector.EntityFrameworkCore;
 using System.Text;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,9 +15,29 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
-builder.Services.AddDbContext<ApplicationDbContext>(
-     option => option.UseSqlServer(builder.Configuration.GetConnectionString("default"))
-     );
+builder.Services.AddHttpClient<FastApiController>(); //face detection api python controller
+
+builder.Services.AddScoped<IEmbeddingService, EmbeddingService>();
+builder.Services.AddScoped<UserSessionCreation>();
+
+
+
+//builder.Services.AddDbContext<ApplicationDbContext>(
+//     option => option.UseSqlServer(builder.Configuration.GetConnectionString("default"))
+//     );
+
+//// Add this after builder initialization
+//builder.Services.AddDbContext<ApplicationDbContext>(options =>
+//    options.UseNpgsql(builder.Configuration.GetConnectionString("PostgreSQLConnection")));
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+{
+options.UseNpgsql(builder.Configuration.GetConnectionString("PostgreSQLConnection")
+    ,o => o.UseVector()
+    );
+    options.EnableDetailedErrors();
+    options.EnableSensitiveDataLogging(); // Only in development
+});
 
 
 //jwt auth start
@@ -64,7 +88,10 @@ builder.Services.AddCors(options =>
 builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
+app.MapControllers();
+
 app.UseRouting();
+
 
 app.UseCors("ReactNative");
 
@@ -74,7 +101,5 @@ app.UseAuthorization();//jwt auth
 app.UseStaticFiles(); // added for storing of users
 
 app.UseHttpsRedirection();
-
-app.MapControllers();
 
 app.Run();

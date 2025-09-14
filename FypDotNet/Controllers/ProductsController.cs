@@ -88,7 +88,6 @@ namespace FypDotNet.Controllers
                 Price = addProduct.Price,
                 StockQuantity = addProduct.StockQuantity,
                 CreatedAt = DateTime.UtcNow,
-              
                 CategoryId = addProduct.CategoryId // Link to the correct category using the CategoryId
             };
 

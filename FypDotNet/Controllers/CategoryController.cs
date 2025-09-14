@@ -54,25 +54,25 @@ namespace FypDotNet.Controllers
      
         // POST api/<CategoryController>
         [HttpPost]
-        public async Task<IActionResult> AddCategory([FromBody] List<AddCategory> addCategories)
+        public async Task<IActionResult> AddCategory([FromBody] AddCategory addCategories)
         {
-            if (addCategories == null || !addCategories.Any())
+            if (addCategories == null )
             {
                 return BadRequest("At least one category is required.");
             }
 
-            var categories = addCategories.Select(ac => new Category
+            var categories = new Category
             {
-                Name = ac.Name,
-                Description = ac.Description,
-                CreatedAt = ac.CreatedAt,
-                UpdatedAt = ac.UpdatedAt
-            }).ToList();
+                Name = addCategories.Name,
+                Description = addCategories.Description,
+                CreatedAt = addCategories.CreatedAt,
+                UpdatedAt = addCategories.UpdatedAt
+            };
 
-            _context.Categories.AddRange(categories);
+            _context.Categories.Add(categories);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetCategory), new { id = categories[0].CategoryId }, categories);
+            return CreatedAtAction(nameof(GetCategory), new { id = Categories }, categories);
         }
         // PUT api/<CategoryController>/5
         [HttpPut("{id}")]

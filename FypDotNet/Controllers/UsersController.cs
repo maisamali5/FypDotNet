@@ -1,12 +1,14 @@
 ﻿using FypDotNet.AddModels.AddEntites;
 using FypDotNet.Models;
 using FypDotNet.Models.Entities;
+using FypDotNet.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
+using System.Numerics;
 using System.Security.Claims;
 using System.Text;
 
@@ -20,10 +22,13 @@ namespace FypDotNet.Controllers
     public class UsersController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly IEmbeddingService _embeddingService;
 
-        public UsersController(ApplicationDbContext context)
+
+        public UsersController(ApplicationDbContext context, IEmbeddingService embedding)
         {
             _context = context;
+            _embeddingService = embedding;
         }
         private static List<User> Users = new List<User>();
 
@@ -74,6 +79,16 @@ namespace FypDotNet.Controllers
             {
                 return BadRequest("User data is required.");
             }
+            if (addUsers.FaceEmbedding.Contains(",")) {
+                addUsers.FaceEmbedding = addUsers.FaceEmbedding.Split(',')[1];
+            }
+            // 2. Clean string
+            addUsers.FaceEmbedding = addUsers.FaceEmbedding.Trim()
+                                     .Replace("\r", "")
+                                     .Replace("\n", "");
+
+            float[] emb = _embeddingService.GenerateEmbedding(addUsers.FaceEmbedding);
+
             var users = new List<User>();
             var user = new User()
             {
@@ -82,7 +97,7 @@ namespace FypDotNet.Controllers
                 Password = addUsers.Password,
                 PhoneNumber = addUsers.PhoneNumber,
                 CreatedAt = addUsers.CreatedAt,
-
+                FaceEmbadding = new Pgvector.Vector(emb)
             };
             users.Add(user);
 
@@ -118,7 +133,7 @@ namespace FypDotNet.Controllers
 
         // DELETE api/<UsersController>/5
         [HttpDelete("{id}")]
-        [Authorize]
+        //[Authorize]
         public async Task<IActionResult> DeleteUser(int id)
         {
             var user = await _context.Users.FindAsync(id);

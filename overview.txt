@@ -1,0 +1,11 @@
+--> get request controller for consuming fastApi
+--> test controller on postman 
+--> updated database (vectors columns)
+--> pgvector pakage import
+--> docker installed to add pgvector in pgadmin
+--> Npgspl ef core package imported in proj
+--> added package Microsoft.ML.OnnxRuntime
+--> added SixLabors.ImageSharp package 
+--> added package SixLabors.ImageSharp.Drawing --version 1.
+--> added Npgsql.EntityFrameworkCore.PostgreSQL
+--> 
